@@ -80,7 +80,10 @@ class AcuityCalendar:
             raise CheckError("verification", "Expected CDC counter service was not established")
         self.days = booking_window(text)
         self.wait_ready()
-        if "Singapore (GMT+08:00)" not in self.page.locator(REGION).inner_text():
+        # inner_text reflects CSS text-transform (the live label is uppercase).
+        # Normalise presentation only; still require Singapore and the exact offset.
+        timezone_text = " ".join(self.page.locator(REGION).inner_text().split()).casefold()
+        if not re.search(r"\btime zone:\s*singapore\s*\(gmt\+08:00\)", timezone_text):
             raise CheckError("verification", "Calendar timezone is not Singapore GMT+08:00")
         return self.days
 

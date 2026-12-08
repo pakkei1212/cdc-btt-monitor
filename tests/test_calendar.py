@@ -128,3 +128,30 @@ def test_policy_changes(policy,expected):
 
 def test_unknown_policy():
     with pytest.raises(CheckError):booking_window('Please book soon')
+
+
+def test_uppercase_timezone_rendering(fixture_page):
+    page=fixture_page({'ranges':ranges(date(2026,12,8))})
+    page.add_style_tag(content='#weekly-calendar-region span { text-transform: uppercase; }')
+    adapter=AcuityCalendar(page,CALENDAR_URL,date(2026,12,8),timeout_ms=600)
+    adapter.wait_ready()
+    assert 'SINGAPORE (GMT+08:00)' in page.locator('#weekly-calendar-region').inner_text()
+    assert adapter.verify()==28
+
+
+@pytest.mark.parametrize('label,valid',[
+    ('Time Zone: Singapore\u00a0(GMT+08:00)',True),
+    ('TIME ZONE:\nSINGAPORE (GMT+08:00)',True),
+    ('Time Zone: Singapore (GMT+00:00)',False),
+    ('Time Zone: Tokyo (GMT+08:00)',False),
+    ('Time Zone: Singapore',False),
+])
+def test_timezone_identity_and_offset(fixture_page,label,valid):
+    page=fixture_page({'ranges':ranges(date(2026,12,8))})
+    adapter=AcuityCalendar(page,CALENDAR_URL,date(2026,12,8),timeout_ms=600)
+    adapter.wait_ready()
+    page.locator('#weekly-calendar-region > span').evaluate('(el, text) => el.textContent = text',label)
+    if valid:
+        assert adapter.verify()==28
+    else:
+        with pytest.raises(CheckError,match='timezone'):adapter.verify()
