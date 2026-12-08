@@ -2,6 +2,7 @@ import smtplib
 import ssl
 from email.message import EmailMessage
 from .models import Status
+from .oauth import access_token
 
 
 def format_email(result, config):
@@ -27,6 +28,7 @@ def format_email(result, config):
 
 def send(message, config):
     config.validate(email=True)
+    bearer = access_token(config) if config.smtp_auth == "microsoft_oauth" else None
     context = ssl.create_default_context()
     factory = smtplib.SMTP_SSL if config.smtp_security == "tls" else smtplib.SMTP
     kwargs = {"timeout": 30}
@@ -37,7 +39,12 @@ def send(message, config):
         if config.smtp_security == "starttls":
             smtp.starttls(context=context)
             smtp.ehlo()
-        if config.smtp_username:
+        if bearer:
+            # smtplib performs base64 encoding. Respond empty to an error challenge;
+            # never send the bearer token a second time or fall back to password auth.
+            auth = f"user={config.smtp_username}\x01auth=Bearer {bearer}\x01\x01"
+            smtp.auth("XOAUTH2", lambda challenge=None: auth if challenge is None else "", initial_response_ok=True)
+        elif config.smtp_username:
             smtp.login(config.smtp_username, config.smtp_password)
         refused = smtp.send_message(message)
         if refused:

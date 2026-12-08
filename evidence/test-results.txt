@@ -1,4 +1,6 @@
 Python 3.12.14, Playwright 1.62.0, Linux
-65 passed in 17.068 seconds
+104 passed in 19.200 seconds
+Suite run with GITHUB_ACTIONS=true and GITHUB_REPOSITORY set.
+OAuth/device-flow/SMTP/GitHub secret updates mocked; no real authorisation or delivery.
 No live network or real SMTP in deterministic tests.
-Editable installation and pip check passed.
+Source parse and pip check passed; no new Python dependencies.

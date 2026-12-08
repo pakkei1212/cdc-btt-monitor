@@ -6,6 +6,16 @@ Publication update: the user authorised uploading this project to https://github
 
 **Outcome: implementation and deterministic tests complete; not fully operational.** No remote repository, push, active schedule, booking or real email was created. Deployment and real email testing require explicit approval/configuration. The implementation plan is in `PLAN.md`.
 
+## OAuth implementation update — 8 December 2026
+
+User-approved Microsoft personal-account OAuth is now implemented in `oauth.py`, with a local device-code sign-in helper, refresh-token exchange, atomic local token replacement or encrypted GitHub Secret renewal through `gh`, and XOAUTH2 over verified STARTTLS. No new Python dependency is required. GitHub renewal uses an explicitly configured repository-scoped Secrets-write credential; the built-in workflow token remains read-only. Sending stops if token persistence fails. SMTP password mode remains available for other supported providers.
+
+The requested account address is held only in private local configuration. The public repository has no account credentials. The workflow accepts Microsoft settings through Variables/Secrets. See `HOTMAIL_SETUP.md` for registration, sign-in, self-notification defaults, token rotation, expiry/revocation and explicit test delivery. Tokens are neither logged nor uploaded as artifacts.
+
+The full suite now passes 104 tests, including execution with GitHub runner environment variables set. The pre-OAuth CI run also passed on GitHub: https://github.com/pakkei1212/cdc-btt-monitor/actions/runs/47966865637. This validates fixture tests on the runner, not live CDC access.
+
+New deterministic tests exercise OAuth polling/pending/slow-down/rejection/expiry, refresh and persistence, GitHub stdin/permission failures, TLS-before-XOAUTH2, absence of password fallback, redaction, invalid configuration and file permissions. Real Microsoft consent, real GitHub Secret writes and real email delivery remain NOT VERIFIED. No app registration or PAT was created, no test email was sent and monitoring remains unactivated.
+
 ## Confirmed facts
 
 - Python 3.12.14, Playwright 1.62.0 and its downloaded Chromium execute the local fixture tests successfully on this Linux environment.
@@ -32,14 +42,14 @@ Evidence: [discovery observations](evidence/discovery.md), [Acuity robots](evide
 - Full-window accounting, visited date records, gap detection, overlap/backtracking/repeat detection, navigation-progress verification and 32-range safety bound.
 - Transient retries before progress (three attempts maximum, 2/4 second backoff); no retries for explicit access restrictions, rate limits, certificate errors or unrecognised structure. Progress and slots survive later traversal errors.
 - JSON results and standard logging; per-attempt sanitised calendar HTML, screenshots where possible, console-error counts, traceback frames without local values or exception payloads. No raw browser session storage, headers or private endpoint calls.
-- STARTTLS and implicit TLS SMTP with certificate verification; optional SMTP AUTH/provider app passwords; dry-run output and explicit standalone test-email command. No OAuth implementation or paid service.
+- STARTTLS and implicit TLS SMTP with certificate verification; optional SMTP AUTH/provider app passwords; dry-run output and explicit standalone test-email command. Microsoft personal-account OAuth/XOAUTH2 is supported; no paid service is used.
 - Pinned Python dependencies; Windows `tzdata` dependency; editable package installation verified; `pip check` passed.
 - SHA-pinned CI/monitor Actions workflows with correct UTC cron, default manual dry-run, 10-minute timeout, seven-day artifacts, read-only token, and concurrency. Scheduled monitoring is gated off until `MONITOR_ENABLED=true`.
 - README with Windows installation, execution, SMTP/provider caveats, GitHub deployment/approval steps, failure notifications, diagnostics, pausing, Windows Task Scheduler fallback and selector maintenance; Mermaid architecture diagram.
 
 ## Tested functionality
 
-Final deterministic suite: **65 tests passed** on Python 3.12.14 / Linux. The final XML report is `evidence/pytest.xml`. Both workflows parsed as YAML and their schedule, timeout, permission, SHA-pin, concurrency and dry-run invariants passed local checks. This is not a GitHub Actions execution test.
+Final deterministic suite: **104 tests passed** on Python 3.12.14 / Linux. The final XML report is `evidence/pytest.xml`. Both workflows parsed as YAML and their schedule, timeout, permission, SHA-pin, concurrency and dry-run invariants passed local checks. This is not a GitHub Actions execution test.
 
 Browser fixtures cover all 16 requested scenario classes: initial no availability; initial slots; later-only slots; complete unavailable window; multiple times; delayed rendering; month and year transitions; missing/stalled navigation; missing/unexpected dates; partial rendering; changed structure; CAPTCHA; wrong identity; and confirmed slots followed by later failure. Additional tests cover disabled time buttons, duplicate slots, unknown columns, date/weekday validation, policy changes and timezone conversion.
 
@@ -63,7 +73,7 @@ Mocked tests verify STARTTLS/implicit TLS certificate settings, availability-onl
 - The application does not infer absence from omitted dates or an unavailable next arrow. It may produce conservative partial failures more often than a human would infer from the UI. Alerts still include confirmed slots.
 - Unknown failure screenshots are masked, console message bodies are omitted, and exception payloads are not retained to avoid accidental personal data/token leakage. This reduces diagnostic detail; original public calendar markup is sanitised rather than stored verbatim.
 - SMTP is not automatically retried because a lost response can otherwise cause duplicate delivery. No cross-run duplicate suppression is implemented, as requested.
-- Authentication supports provider-authorised password/app-password SMTP or a TLS relay; OAuth requires a separately approved integration.
+- Authentication supports provider-authorised password/app-password SMTP or a TLS relay; Microsoft personal-account OAuth is implemented; other OAuth providers/organisational tenants are not supported.
 - YAML and local invariants were validated. A full Actions-specific linter was unavailable; GitHub-hosted execution remains unverified.
 - Local diagnostic artifacts need manual retention cleanup. GitHub artifacts expire after seven days.
 
@@ -77,7 +87,7 @@ Mocked tests verify STARTTLS/implicit TLS certificate settings, availability-onl
 | AC-04 Genuine slot extracted in deterministic tests | PASS | Enabled time extraction, multi-slot/dedup, later-only slots and full fixture-to-email pipeline pass. Synthetic data is not presented as live availability. |
 | AC-05 No-availability requires complete verified coverage | PASS | Full coverage and no errors required; gap/disabled/missing-range regressions pass. |
 | AC-06 Technical failures cannot produce false no-availability | PASS | Generic 200, blank/partial DOM, navigation, access, retry and live failures produce CHECK_FAILED/PARTIAL_CHECK or AVAILABLE with incomplete coverage. |
-| AC-07 Automated tests pass | PASS | 65 passing deterministic tests; XML included. |
+| AC-07 Automated tests pass | PASS | 104 passing deterministic tests; XML included. |
 | AC-08 GitHub Actions executes monitoring | NOT VERIFIED | Workflows prepared and locally checked; no remote deployment or dispatch. |
 | AC-09 Correct twice-daily schedule | PASS | UTC `0 2 * * *` and `0 9 * * *`; gated activation. |
 | AC-10 Secure email credential management | PASS | Environment/secrets configuration, no committed secrets, repr/output redaction tests and TLS contexts. Real provider configuration not verified. |

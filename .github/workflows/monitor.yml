@@ -26,6 +26,11 @@ jobs:
       LOCALE: en-SG
       HEADLESS: 'true'
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      SMTP_AUTH: ${{ vars.SMTP_AUTH || 'password' }}
+      MICROSOFT_CLIENT_ID: ${{ vars.MICROSOFT_CLIENT_ID }}
+      MICROSOFT_REFRESH_TOKEN: ${{ secrets.MICROSOFT_REFRESH_TOKEN }}
+      OAUTH_SECRETS_TOKEN: ${{ secrets.OAUTH_SECRETS_TOKEN }}
+      OAUTH_GITHUB_REPOSITORY: ${{ github.repository }}
       SMTP_HOST: ${{ vars.SMTP_HOST }}
       SMTP_PORT: ${{ vars.SMTP_PORT || '587' }}
       SMTP_SECURITY: ${{ vars.SMTP_SECURITY || 'starttls' }}

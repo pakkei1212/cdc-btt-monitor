@@ -63,9 +63,13 @@ Every run writes `artifacts/<execution-id>/result.json`; logs are JSON, apart fr
 
 Exit codes: `0` complete successful check; `2` failed/incomplete monitoring (even if a partial alert succeeds); `3` configuration or required email delivery failure. A complete no-slot check returns `0` and sends nothing. Transient connection/timeouts/5xx errors before progress get at most two retries, after 2 and 4 seconds. CAPTCHA, 401/403/429 and TLS failures are not retried. Later failures preserve confirmed slots rather than restarting and possibly losing them. SMTP is attempted once to avoid duplicate delivery after ambiguous failures.
 
+## Hotmail / Outlook.com OAuth
+
+Microsoft personal-account OAuth is now supported. Follow [HOTMAIL_SETUP.md](HOTMAIL_SETUP.md) for app registration, one-time sign-in, private refresh-token storage, GitHub Secrets renewal, and self-notifications. Set `SMTP_AUTH=microsoft_oauth`; blank sender/recipient fields default to `SMTP_USERNAME`. No password is used. Real Microsoft authorisation and email delivery remain unverified.
+
 ## SMTP and an explicitly authorised delivery test
 
-Supported: SMTP AUTH username/provider-specific password with STARTTLS (normally port 587), implicit TLS (normally port 465), or a provider-authorised TLS relay without credentials. TLS certificates are verified. No plaintext SMTP or certificate bypass exists. OAuth/XOAUTH2 is not implemented. Do not use ordinary Gmail/Outlook account passwords: providers may prohibit them. Gmail App Passwords may work when the account has two-step verification and permits app passwords. Microsoft tenants that require OAuth need a separately approved integration, or choose a compatible provider.
+Supported: SMTP AUTH username/provider-specific password with STARTTLS (normally port 587), implicit TLS (normally port 465), or a provider-authorised TLS relay without credentials. TLS certificates are verified. No plaintext SMTP or certificate bypass exists. Microsoft personal-account OAuth/XOAUTH2 is implemented; see the Hotmail guide above. Do not use ordinary Gmail/Outlook account passwords: providers may prohibit them. Gmail App Passwords may work when the account has two-step verification and permits app passwords. The OAuth implementation targets personal Hotmail/Outlook.com accounts; organisational Microsoft tenants are not supported by this personal-account flow.
 
 Set non-sensitive options in PowerShell:
 
@@ -75,7 +79,7 @@ $env:SMTP_PORT = '587'
 $env:SMTP_SECURITY = 'starttls'
 ```
 
-Set `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM`, and `EMAIL_TO` privately in the execution environment. Use a provider app password where supported. Do not paste credentials into chat, source files, shell history or issue reports. For interactive password entry without echo:
+Set `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM`, and `EMAIL_TO` privately in the execution environment. For the password mode, use a provider app password where supported. Hotmail instead uses the OAuth guide above. Do not paste credentials into chat, source files, shell history or issue reports. For interactive password entry without echo:
 
 ```powershell
 $credential = Get-Credential -Message 'SMTP username and provider app password'
@@ -132,6 +136,6 @@ The scheduled account must have the configured environment variables; variables 
 - **Changed URL/category:** inspect the official public CDC eAppointment link first, when accessible. Update `CALENDAR_URL` and the explicit path/calendar-ID allowlist in `config.py`, `.env.example`, tests and evidence only after confirming the same counter service. The program refuses arbitrary replacement URLs and never silently switches category. Automatic link migration is deliberately not implemented because the official page was inaccessible.
 - **Changed DOM:** inspect visible rendered HTML and accessible names. Update `REGION`, date header extraction, time button parsing and the “More Times” locator in `calendar.py`; update synthetic fixtures to match new observations and rerun regression tests. Do not guess selectors or use private endpoints. Current adapter supports the observed weekly layout only; a date-picker layout fails closed until independently inspected.
 - **Changed policy:** numeric days/weeks are read at run time, up to 84 days; unsupported wording/window sizes fail. Navigation is capped at 32 ranges. Dates crossing months/years use the window to resolve the year and verify weekdays.
-- **SMTP rejected:** check app-password/provider policy, TLS mode, port, sender restrictions and recipient. OAuth-only providers require extra work; no credentials belong in logs.
+- **SMTP rejected:** check app-password/provider policy, TLS mode, port, sender restrictions and recipient. For personal Microsoft accounts, follow HOTMAIL_SETUP.md; other OAuth providers need their own integration. No credentials belong in logs.
 
 Known limitations: BTT-only eligibility and official linkage remain unverified; skipped dates cannot be treated as unavailable; GitHub and Windows execution are unverified; SMTP inbox delivery is unverified; no persisted state or duplicate suppression; no reservation guarantee; local artifacts are not automatically purged. The application deliberately prefers a visible partial/failure result over a false “no availability.”

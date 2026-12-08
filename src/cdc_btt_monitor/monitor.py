@@ -7,6 +7,7 @@ from .models import Result, CheckError, SGT, Status
 from .calendar import AcuityCalendar
 from .browser import open_browser, navigate, translate_error, evidence
 from .notifier import notify
+from .oauth import OAuthError
 
 LOG = logging.getLogger(__name__)
 
@@ -74,7 +75,7 @@ def run(config, browser_factory=open_browser, sleeper=time.sleep):
         notify(result, config)
     except Exception as exc:
         result.email_outcome = "failed"
-        result.errors.append({"category": "smtp", "description": f"Email delivery failed ({type(exc).__name__}); check provider configuration"})
+        result.errors.append({"category": "oauth" if isinstance(exc, OAuthError) else "smtp", "description": str(exc) if isinstance(exc, OAuthError) else f"Email delivery failed ({type(exc).__name__}); check provider configuration"})
         evidence(None, directory / "smtp", config, [], exc)
     payload = config.redact(json.dumps(result.to_dict(), default=str, indent=2))
     (directory / "result.json").write_text(payload, encoding="utf-8")

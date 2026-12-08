@@ -8,6 +8,7 @@ from .config import Config, CALENDAR_URL
 from .models import Result, SGT
 from .monitor import run, exit_code
 from .notifier import test_email
+from .oauth import OAuthError
 
 
 def main(argv=None):
@@ -43,7 +44,7 @@ def main(argv=None):
     except Exception as exc:
         # Arbitrary SMTP/provider exception text can contain secrets: report type only.
         result = Result(str(uuid.uuid4()), CALENDAR_URL, started_at)
-        result.errors.append({"category": "configuration_or_email", "description": f"Configuration or explicit email test failed ({type(exc).__name__}); check configured environment variables"})
+        result.errors.append({"category": "configuration_or_email", "description": str(exc) if isinstance(exc, OAuthError) else f"Configuration or explicit email test failed ({type(exc).__name__}); check configured environment variables"})
         result.email_outcome = "failed" if args.test_email else "not_requested"
         payload = json.dumps(result.finish().to_dict(), default=str, indent=2)
         print(payload)

@@ -9,3 +9,8 @@ __pycache__/
 build/
 dist/
 artifacts/
+
+.oauth/
+.cdc-btt-monitor/
+refresh-token
+*.refresh-token
