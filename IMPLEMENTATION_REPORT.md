@@ -6,13 +6,19 @@ Publication update: the user authorised uploading this project to https://github
 
 **Outcome: implementation and deterministic tests complete; not fully operational.** No remote repository, push, active schedule, booking or real email was created. Deployment and real email testing require explicit approval/configuration. The implementation plan is in `PLAN.md`.
 
+## Latest live validation — timezone fix
+
+A case-sensitive timezone-label check incorrectly rejected CSS-rendered uppercase text. The regression was reproduced and fixed without relaxing timezone or coverage requirements. The subsequent GitHub dry run passed at 11:10 SGT on 8 December 2026, checking every date from 8 December through 5 January inclusive (29 dates) and reporting NO_AVAILABILITY with complete coverage. See [timezone regression and live evidence](evidence/timezone-regression.md) and [result JSON](evidence/github-dry-run-result.json).
+
+The user also confirmed receipt of the Gmail-to-Hotmail test email. No email was sent by the calendar dry run and scheduled monitoring remains unactivated. Official CDC access-rule review and standalone BTT eligibility still require resolution. Earlier discovery observations below are historical, not the current availability result.
+
 ## OAuth implementation update — 8 December 2026
 
 User-approved Microsoft personal-account OAuth is now implemented in `oauth.py`, with a local device-code sign-in helper, refresh-token exchange, atomic local token replacement or encrypted GitHub Secret renewal through `gh`, and XOAUTH2 over verified STARTTLS. No new Python dependency is required. GitHub renewal uses an explicitly configured repository-scoped Secrets-write credential; the built-in workflow token remains read-only. Sending stops if token persistence fails. SMTP password mode remains available for other supported providers.
 
 The requested account address is held only in private local configuration. The public repository has no account credentials. The workflow accepts Microsoft settings through Variables/Secrets. See `HOTMAIL_SETUP.md` for registration, sign-in, self-notification defaults, token rotation, expiry/revocation and explicit test delivery. Tokens are neither logged nor uploaded as artifacts.
 
-The full suite now passes 104 tests, including execution with GitHub runner environment variables set. The pre-OAuth CI run also passed on GitHub: https://github.com/pakkei1212/cdc-btt-monitor/actions/runs/47966865637. This validates fixture tests on the runner, not live CDC access.
+The full suite now passes 110 tests, including execution with GitHub runner environment variables set. The pre-OAuth CI run also passed on GitHub: https://github.com/pakkei1212/cdc-btt-monitor/actions/runs/47966865637. This validates fixture tests on the runner, not live CDC access.
 
 New deterministic tests exercise OAuth polling/pending/slow-down/rejection/expiry, refresh and persistence, GitHub stdin/permission failures, TLS-before-XOAUTH2, absence of password fallback, redaction, invalid configuration and file permissions. Real Microsoft consent, real GitHub Secret writes and real email delivery remain NOT VERIFIED. No app registration or PAT was created, no test email was sent and monitoring remains unactivated.
 
@@ -49,7 +55,7 @@ Evidence: [discovery observations](evidence/discovery.md), [Acuity robots](evide
 
 ## Tested functionality
 
-Final deterministic suite: **104 tests passed** on Python 3.12.14 / Linux. The final XML report is `evidence/pytest.xml`. Both workflows parsed as YAML and their schedule, timeout, permission, SHA-pin, concurrency and dry-run invariants passed local checks. This is not a GitHub Actions execution test.
+Final deterministic suite: **110 tests passed** on Python 3.12.14 / Linux. The final XML report is `evidence/pytest.xml`. Both workflows parsed as YAML and their schedule, timeout, permission, SHA-pin, concurrency and dry-run invariants passed local checks. This is not a GitHub Actions execution test.
 
 Browser fixtures cover all 16 requested scenario classes: initial no availability; initial slots; later-only slots; complete unavailable window; multiple times; delayed rendering; month and year transitions; missing/stalled navigation; missing/unexpected dates; partial rendering; changed structure; CAPTCHA; wrong identity; and confirmed slots followed by later failure. Additional tests cover disabled time buttons, duplicate slots, unknown columns, date/weekday validation, policy changes and timezone conversion.
 
@@ -83,16 +89,16 @@ Mocked tests verify STARTTLS/implicit TLS certificate settings, availability-onl
 |---|---|---|
 | AC-01 Expected CDC counter calendar identified | PASS | Supplied appointment/calendar IDs and managed-browser heading, counter description and timezone matched. Official outgoing link and BTT-only eligibility remain unverified. |
 | AC-02 JavaScript-capable browser renders calendar | PASS | Managed browser rendered date ranges and enabled times. Standalone app browser rendering is not verified. |
-| AC-03 Full advertised window inspected | FAIL | Live UI skipped dates; full coverage was not established. Deterministic complete-window traversal passes. |
+| AC-03 Full advertised window inspected | PASS | GitHub dry run 47976665657 verified all 29 dates, 2026-12-08 through 2027-01-05; complete coverage. |
 | AC-04 Genuine slot extracted in deterministic tests | PASS | Enabled time extraction, multi-slot/dedup, later-only slots and full fixture-to-email pipeline pass. Synthetic data is not presented as live availability. |
 | AC-05 No-availability requires complete verified coverage | PASS | Full coverage and no errors required; gap/disabled/missing-range regressions pass. |
 | AC-06 Technical failures cannot produce false no-availability | PASS | Generic 200, blank/partial DOM, navigation, access, retry and live failures produce CHECK_FAILED/PARTIAL_CHECK or AVAILABLE with incomplete coverage. |
-| AC-07 Automated tests pass | PASS | 104 passing deterministic tests; XML included. |
-| AC-08 GitHub Actions executes monitoring | NOT VERIFIED | Workflows prepared and locally checked; no remote deployment or dispatch. |
+| AC-07 Automated tests pass | PASS | 110 passing deterministic tests; XML included. |
+| AC-08 GitHub Actions executes monitoring | PASS | Real dry run 47976665657 successfully rendered and inspected the calendar. |
 | AC-09 Correct twice-daily schedule | PASS | UTC `0 2 * * *` and `0 9 * * *`; gated activation. |
 | AC-10 Secure email credential management | PASS | Environment/secrets configuration, no committed secrets, repr/output redaction tests and TLS contexts. Real provider configuration not verified. |
 | AC-11 Mocked availability notifications work | PASS | SMTP mocks, both TLS modes, suppression/dry-run, failures and pipeline pass. |
-| AC-12 Authorised real email succeeds | NOT VERIFIED | No real email sent; exact explicit test instructions in README. |
+| AC-12 Authorised real email succeeds | PASS | User-triggered Gmail test run 47975582724 succeeded; user confirmed receipt in Hotmail. Microsoft OAuth delivery remains unverified. |
 | AC-13 No booking/payment/personal submission | PASS | No time-button clicks or form entry; fresh unauthenticated contexts; no real SMTP transmissions. Fixture assertions enforce read-only time inspection. |
 
 The project must not be labelled fully operational until the live coverage, permitted browser execution, GitHub and authorised email checks are resolved.

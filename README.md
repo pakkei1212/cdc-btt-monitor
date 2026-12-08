@@ -2,7 +2,7 @@
 
 A deterministic Python/Playwright application that inspects CDC counter eAppointments and emails confirmed times for manual booking. It never clicks a time, reserves an appointment, fills forms, signs in or pays. It does not monitor BTT exam dates, courses or lessons. No LLM or paid AI service is used by the application.
 
-**Deployment status: not fully operational.** Deterministic tests pass and the managed browser showed CDC counter slots. Standalone live Chromium validation is blocked in this Cloud environment, full live coverage was not established, and CDC's official page returned 403. Review access rules, verify the live application and confirm BTT-only eligibility before activating unattended monitoring. GitHub and real email delivery have not been validated. See [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md) and [discovery evidence](evidence/discovery.md).
+**Deployment status: scheduled monitoring remains inactive.** The GitHub calendar dry run now passes with complete window coverage, and the user confirmed Gmail-to-Hotmail test delivery. The latest dry run found no slots at 11:10 SGT on 8 December 2026 across 8 December–5 January inclusive. The earlier timezone-label failure is fixed. CDC's official page returned 403 during discovery: review applicable access rules and confirm BTT-only eligibility before activating unattended monitoring. Standalone Chromium in this Cloud environment remains unverified. See [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md) and [discovery evidence](evidence/discovery.md).
 
 ## Design
 
