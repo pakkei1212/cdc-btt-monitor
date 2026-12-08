@@ -1,0 +1,1 @@
+Both workflow YAML files parsed successfully. Correct cron, read-only permissions, 10 minute timeout, SHA pins, dry-run default and concurrency checked.

@@ -1,0 +1,4 @@
+Python 3.12.14, Playwright 1.62.0, Linux
+65 passed in 17.068 seconds
+No live network or real SMTP in deterministic tests.
+Editable installation and pip check passed.

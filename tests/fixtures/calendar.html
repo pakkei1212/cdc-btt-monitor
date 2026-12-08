@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Synthetic Acuity fixture</title></head><body>
+<h1>COMFORTDELGRO DRIVING CENTRE PTE. LTD</h1>
+<p>Counter Services by Appointment Only. No Walk-ins. Appointments are available for booking up to <span id="policy">4 weeks</span> in advance.</p>
+<p>If no dates are available, please try again on the next working day (Mon–Sat).</p>
+<div id="mount"></div>
+<script>
+// Synthetic behaviour, with semantic elements matching the inspected live DOM.
+const scenario = __SCENARIO__;
+let index = 0;
+function render() {
+ const state = scenario.ranges[index];
+ const r = document.createElement('div'); r.id='weekly-calendar-region';
+ r.setAttribute('role', 'region');
+ r.setAttribute('aria-label', 'Currently showing ' + state.dates.join(' to '));
+ r.innerHTML='<span>Time Zone: Singapore (GMT+08:00)</span>';
+ for (const iso of state.dates) {
+   const d = new Date(iso+'T12:00:00Z');
+   const col=document.createElement('div');
+   col.innerHTML='<p>'+d.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})+'</p><p>'+d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})+'</p>';
+   r.append(col);
+ }
+ const slots=state.slots || [];
+ for (const slot of slots) {
+   const d=new Date(slot.date+'T12:00:00Z');
+   const b=document.createElement('button');b.type='button';b.className='time-selection';
+   b.setAttribute('aria-label',slot.time+', '+d.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})+' '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}));
+   b.textContent=slot.time;b.disabled=!!slot.disabled;
+   b.onclick=()=>{ document.body.dataset.forbidden='time button clicked'; };
+   r.append(b);
+ }
+ if (!slots.length && !state.partial) { const p=document.createElement('p'); p.textContent='No appointments are available on these dates.';r.append(p); }
+ if (!state.noNav) {
+   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','More Times');b.textContent='›';
+   b.onclick=()=>{if(state.stall)return; document.querySelector('#mount').replaceChildren();setTimeout(()=>{if(index+1<scenario.ranges.length)index++;render();},scenario.delay||0)};
+   r.append(b);
+ }
+ if(state.changed)r.id='changed-calendar';
+ document.querySelector('#mount').replaceChildren(r);
+}
+if(scenario.wrongType)document.querySelector('h1').textContent='Other Driving School';
+if(scenario.captcha)document.body.innerHTML='<h1>Verify you are human: CAPTCHA</h1>';
+else if(!scenario.blank)setTimeout(render,scenario.delay||0);
+</script></body></html>
